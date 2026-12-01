@@ -209,6 +209,7 @@
 <span class="w">    </span><span class="n">BrdfType</span><span class="w"> </span><span class="n">brdf_type</span><span class="w">             </span><span class="o">=</span><span class="w"> </span><span class="n">BrdfType</span><span class="o">::</span><span class="n">None</span><span class="p">;</span>
 <span class="w">    </span><span class="kt">bool</span><span class="w"> </span><span class="n">intensity_corr_buras</span><span class="w">      </span><span class="o">=</span><span class="w"> </span><span class="nb">false</span><span class="p">;</span>
 <span class="w">    </span><span class="kt">bool</span><span class="w"> </span><span class="n">intensity_corr_nakajima</span><span class="w">   </span><span class="o">=</span><span class="w"> </span><span class="nb">false</span><span class="p">;</span>
+<span class="w">    </span><span class="kt">bool</span><span class="w"> </span><span class="n">use_delta_m</span><span class="w">               </span><span class="o">=</span><span class="w"> </span><span class="nb">true</span><span class="p">;</span>
 <span class="w">    </span><span class="kt">bool</span><span class="w"> </span><span class="n">use_delta_m_plus</span><span class="w">          </span><span class="o">=</span><span class="w"> </span><span class="nb">false</span><span class="p">;</span>
 <span class="w">    </span><span class="kt">bool</span><span class="w"> </span><span class="n">use_diffusion_lower_bc</span><span class="w">    </span><span class="o">=</span><span class="w"> </span><span class="nb">false</span><span class="p">;</span>
 <span class="w">    </span><span class="kt">bool</span><span class="w"> </span><span class="n">output_fourier_expansion</span><span class="w">  </span><span class="o">=</span><span class="w"> </span><span class="nb">false</span><span class="p">;</span>
@@ -279,11 +280,21 @@ the Lambertian surface.</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">false</span></code></p></td>
 <td><p>Apply the Nakajima &amp; Tanaka (1988) TMS/IMS intensity correction.</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">use_delta_m_plus</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">use_delta_m</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">true</span></code></p></td>
+<td><p>Apply Delta-M scaling (Wiscombe 1977) whenever the phase function
+moment of order <code class="docutils literal notranslate"><span class="pre">num_streams</span></code> is non-zero in any layer. Set to
+<code class="docutils literal notranslate"><span class="pre">false</span></code> to disable all phase function scaling: the expansion is then
+truncated at <code class="docutils literal notranslate"><span class="pre">num_streams</span></code> moments without renormalisation and the
+TMS/IMS intensity corrections are skipped. Cannot be combined with
+<code class="docutils literal notranslate"><span class="pre">use_delta_m_plus</span> <span class="pre">=</span> <span class="pre">true</span></code> (<code class="docutils literal notranslate"><span class="pre">validate()</span></code> throws
+<code class="docutils literal notranslate"><span class="pre">std::invalid_argument</span></code>).</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">use_delta_m_plus</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">false</span></code></p></td>
 <td><p>Use Delta-M+ scaling (Lin et al. 2018) instead of standard Delta-M.</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">use_diffusion_lower_bc</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">use_diffusion_lower_bc</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">false</span></code></p></td>
 <td><p>Use the diffusion approximation as the lower boundary condition.
 Designed for stellar atmospheres where there is no surface.
@@ -294,12 +305,12 @@ temperature gradient in the deepest layer.
 Requires <code class="docutils literal notranslate"><span class="pre">use_thermal_emission</span> <span class="pre">=</span> <span class="pre">true</span></code> and
 <code class="docutils literal notranslate"><span class="pre">use_lambertian_surface</span> <span class="pre">=</span> <span class="pre">true</span></code>.</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">output_fourier_expansion</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">output_fourier_expansion</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">false</span></code></p></td>
 <td><p>Return the Fourier expansion of the intensity as a separate output
 in <code class="docutils literal notranslate"><span class="pre">intensity_fourier_expansion</span></code>.</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">index_from_bottom</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">index_from_bottom</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">false</span></code></p></td>
 <td><p>If <code class="docutils literal notranslate"><span class="pre">true</span></code>, user arrays are indexed from the bottom of the
 atmosphere (BOA, index 0) to the top (TOA). By default (<code class="docutils literal notranslate"><span class="pre">false</span></code>),
@@ -687,6 +698,8 @@ parameter of <code class="docutils literal notranslate"><span class="pre">Disort
 <ul class="simple">
 <li><p><code class="docutils literal notranslate"><span class="pre">bool</span> <span class="pre">use_thermal_emission</span></code> – Include thermal emission (default: <code class="docutils literal notranslate"><span class="pre">false</span></code>).</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">bool</span> <span class="pre">use_spherical_beam</span></code> – Pseudo-spherical beam geometry (default: <code class="docutils literal notranslate"><span class="pre">false</span></code>).</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">bool</span> <span class="pre">use_delta_m</span></code> – Apply Delta-M scaling; <code class="docutils literal notranslate"><span class="pre">false</span></code> disables all phase
+function scaling (default: <code class="docutils literal notranslate"><span class="pre">true</span></code>). See <code class="docutils literal notranslate"><span class="pre">DisortFlags</span></code> for details.</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">bool</span> <span class="pre">use_delta_m_plus</span></code> – Delta-M+ scaling (default: <code class="docutils literal notranslate"><span class="pre">false</span></code>).</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">bool</span> <span class="pre">use_diffusion_lower_bc</span></code> – Use diffusion approximation for the lower
 boundary condition (default: <code class="docutils literal notranslate"><span class="pre">false</span></code>). See <code class="docutils literal notranslate"><span class="pre">DisortFlags</span></code> for details.</p></li>

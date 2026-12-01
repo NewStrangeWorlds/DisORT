@@ -165,8 +165,8 @@ interfaces.</p>
 <h2>C++ quick start<a class="headerlink" href="#c-quick-start" title="Link to this heading"></a></h2>
 <p>The following example computes fluxes for a 4-layer atmosphere with a
 Henyey-Greenstein phase function and a Lambertian surface.</p>
-<div class="highlight-cpp notranslate"><div class="highlight"><pre><span></span><span class="cp">#include</span><span class="w"> </span><span class="cpf">&quot;DisortConfig.hpp&quot;</span>
-<span class="cp">#include</span><span class="w"> </span><span class="cpf">&quot;DisortSolver.hpp&quot;</span>
+<div class="highlight-cpp notranslate"><div class="highlight"><pre><span></span><span class="cp">#include</span><span class="w"> </span><span class="cpf">"DisortConfig.hpp"</span>
+<span class="cp">#include</span><span class="w"> </span><span class="cpf">"DisortSolver.hpp"</span>
 
 <span class="k">using</span><span class="w"> </span><span class="k">namespace</span><span class="w"> </span><span class="nn">disortpp</span><span class="p">;</span>
 
@@ -233,7 +233,7 @@ Henyey-Greenstein phase function and a Lambertian surface.</p>
 <span class="c1"># Access results</span>
 <span class="n">flux_up</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">(</span><span class="n">result</span><span class="o">.</span><span class="n">flux_up</span><span class="p">)</span>
 <span class="n">flux_down</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">(</span><span class="n">result</span><span class="o">.</span><span class="n">flux_down</span><span class="p">)</span>
-<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Upward flux at TOA: </span><span class="si">{</span><span class="n">flux_up</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="si">:</span><span class="s2">.6f</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Upward flux at TOA: </span><span class="si">{</span><span class="n">flux_up</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="si">:</span><span class="s2">.6f</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
 </pre></div>
 </div>
 </section>
