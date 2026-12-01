@@ -26,6 +26,7 @@ Control flags for the general solver.
        BrdfType brdf_type             = BrdfType::None;
        bool intensity_corr_buras      = false;
        bool intensity_corr_nakajima   = false;
+       bool use_delta_m               = true;
        bool use_delta_m_plus          = false;
        bool use_diffusion_lower_bc    = false;
        bool output_fourier_expansion  = false;
@@ -79,6 +80,15 @@ Control flags for the general solver.
    * - ``intensity_corr_nakajima``
      - ``false``
      - Apply the Nakajima & Tanaka (1988) TMS/IMS intensity correction.
+   * - ``use_delta_m``
+     - ``true``
+     - Apply Delta-M scaling (Wiscombe 1977) whenever the phase function
+       moment of order ``num_streams`` is non-zero in any layer. Set to
+       ``false`` to disable all phase function scaling: the expansion is then
+       truncated at ``num_streams`` moments without renormalisation and the
+       TMS/IMS intensity corrections are skipped. Cannot be combined with
+       ``use_delta_m_plus = true`` (``validate()`` throws
+       ``std::invalid_argument``).
    * - ``use_delta_m_plus``
      - ``false``
      - Use Delta-M+ scaling (Lin et al. 2018) instead of standard Delta-M.
@@ -443,6 +453,8 @@ Members
 
 - ``bool use_thermal_emission`` -- Include thermal emission (default: ``false``).
 - ``bool use_spherical_beam`` -- Pseudo-spherical beam geometry (default: ``false``).
+- ``bool use_delta_m`` -- Apply Delta-M scaling; ``false`` disables all phase
+  function scaling (default: ``true``). See ``DisortFlags`` for details.
 - ``bool use_delta_m_plus`` -- Delta-M+ scaling (default: ``false``).
 - ``bool use_diffusion_lower_bc`` -- Use diffusion approximation for the lower
   boundary condition (default: ``false``). See ``DisortFlags`` for details.

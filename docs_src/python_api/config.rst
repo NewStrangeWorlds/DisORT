@@ -52,6 +52,11 @@ All members are read/write attributes:
    * - ``intensity_corr_nakajima``
      - ``bool``
      - Nakajima & Tanaka intensity correction.
+   * - ``use_delta_m``
+     - ``bool``
+     - Apply Delta-M scaling (default: ``True``). Set to ``False`` to disable
+       all phase function scaling; cannot be combined with
+       ``use_delta_m_plus``.
    * - ``use_delta_m_plus``
      - ``bool``
      - Use Delta-M+ scaling.
@@ -237,7 +242,8 @@ All fields are flat attributes (no nested structs):
 **Dimensions:** ``num_layers``, ``num_streams``, ``num_phase_func_moments``
 
 **Flags:** ``use_thermal_emission``, ``use_spherical_beam``,
-``use_delta_m_plus``, ``use_diffusion_lower_bc``, ``index_from_bottom``
+``use_delta_m``, ``use_delta_m_plus``, ``use_diffusion_lower_bc``,
+``index_from_bottom``
 
 **Boundary conditions:** ``direct_beam_flux``, ``direct_beam_mu``,
 ``isotropic_flux_top``, ``isotropic_flux_bottom``, ``temperature_top``,
