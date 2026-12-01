@@ -215,6 +215,10 @@ void DisortConfig::validate() const
 
   // Delta-M+ requires moments up to index num_streams + 1
   if (flags.use_delta_m_plus) {
+    if (!flags.use_delta_m) {
+      throw std::invalid_argument(
+        "use_delta_m_plus=true requires use_delta_m=true (use_delta_m=false disables all scaling)");
+    }
     if (num_phase_func_moments < num_streams + 1) {
       throw std::invalid_argument(
         "use_delta_m_plus=true requires num_phase_func_moments >= num_streams + 1 (need moments M and M+1)");

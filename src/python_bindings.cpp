@@ -252,6 +252,7 @@ PYBIND11_MODULE(disortpp, m) {
       .def_readwrite("brdf_type", &DisortFlags::brdf_type)
       .def_readwrite("intensity_corr_buras", &DisortFlags::intensity_corr_buras)
       .def_readwrite("intensity_corr_nakajima", &DisortFlags::intensity_corr_nakajima)
+      .def_readwrite("use_delta_m", &DisortFlags::use_delta_m)
       .def_readwrite("use_delta_m_plus", &DisortFlags::use_delta_m_plus)
       .def_readwrite("use_diffusion_lower_bc", &DisortFlags::use_diffusion_lower_bc)
       .def_readwrite("output_fourier_expansion", &DisortFlags::output_fourier_expansion)
@@ -392,6 +393,7 @@ PYBIND11_MODULE(disortpp, m) {
       // Flags
       .def_readwrite("use_thermal_emission", &DisortFluxConfig::use_thermal_emission)
       .def_readwrite("use_spherical_beam", &DisortFluxConfig::use_spherical_beam)
+      .def_readwrite("use_delta_m", &DisortFluxConfig::use_delta_m)
       .def_readwrite("use_delta_m_plus", &DisortFluxConfig::use_delta_m_plus)
       .def_readwrite("use_diffusion_lower_bc", &DisortFluxConfig::use_diffusion_lower_bc)
       .def_readwrite("index_from_bottom", &DisortFluxConfig::index_from_bottom)

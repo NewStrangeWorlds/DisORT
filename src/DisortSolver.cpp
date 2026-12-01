@@ -78,7 +78,7 @@ DisortResult DisortSolver::solve(DisortConfig& config)
   }
 
   // Determine if delta-M transformation is needed
-  deltam_ = true;
+  deltam_ = config.flags.use_delta_m;
   bool needdeltam = false;
   if (deltam_) {
     for (int lc = 0; lc < nlyr_; ++lc) {
@@ -93,7 +93,7 @@ DisortResult DisortSolver::solve(DisortConfig& config)
   }
 
   // Determine if Delta-M+ should be used (Lin et al. 2018)
-  deltam_plus_ = config.flags.use_delta_m_plus;
+  deltam_plus_ = config.flags.use_delta_m && config.flags.use_delta_m_plus;
   if (deltam_plus_) {
     // Global fallback: check ALL layers (Fortran DISORT lines 482-498)
     for (int lc = 0; lc < nlyr_; ++lc) {

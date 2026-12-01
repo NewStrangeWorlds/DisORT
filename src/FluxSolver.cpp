@@ -55,7 +55,7 @@ FluxResult DisortFluxSolver<NStr>::solve(const DisortFluxConfig& config_in)
 
   // Determine if delta-M transformation is needed
   deltam_ = false;
-  for (int lc = 0; lc < nlyr_; ++lc) {
+  for (int lc = 0; config.use_delta_m && lc < nlyr_; ++lc) {
     if (config.phaseFunctionMoments(NStr, lc) != 0.0) {
       deltam_ = true;
       break;
@@ -63,7 +63,7 @@ FluxResult DisortFluxSolver<NStr>::solve(const DisortFluxConfig& config_in)
   }
 
   // Determine if Delta-M+ should be used (Lin et al. 2018)
-  deltam_plus_ = config.use_delta_m_plus;
+  deltam_plus_ = config.use_delta_m && config.use_delta_m_plus;
   if (deltam_plus_) {
     // Global fallback: check ALL layers (Fortran DISORT lines 482-498)
     for (int lc = 0; lc < nlyr_; ++lc) {

@@ -15,6 +15,7 @@ static DisortFluxConfig toFluxConfig(const DisortConfig& dc) {
   DisortFluxConfig fc(dc.num_layers, dc.num_streams, dc.num_phase_func_moments);
   fc.use_thermal_emission = dc.flags.use_thermal_emission;
   fc.use_spherical_beam = dc.flags.use_spherical_beam;
+  fc.use_delta_m = dc.flags.use_delta_m;
   fc.use_delta_m_plus = dc.flags.use_delta_m_plus;
   fc.direct_beam_flux = dc.bc.direct_beam_flux;
   fc.direct_beam_mu = dc.bc.direct_beam_mu;

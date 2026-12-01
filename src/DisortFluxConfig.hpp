@@ -25,6 +25,7 @@ public:
   // ======== Flags ========
   bool use_thermal_emission = false;
   bool use_spherical_beam = false;
+  bool use_delta_m = true; ///< Apply Delta-M scaling; false disables all phase function scaling
   bool use_delta_m_plus = false;
   bool use_diffusion_lower_bc = false;
   bool index_from_bottom = false; ///< If true, user arrays are indexed from BOA (index 0) to TOA

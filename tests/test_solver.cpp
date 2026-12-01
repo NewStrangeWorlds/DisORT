@@ -5445,3 +5445,95 @@ TEST(DeltaMPlus, CloudGarciaSiewert) {
   ASSERT_TRUE(std::abs(r.flux_up[0] - r2.flux_up[0]) > 1e-6);
 }
 
+
+// ============================================================================
+// use_delta_m = false: no phase function scaling
+// ============================================================================
+
+// Disabling Delta-M changes the result for a forward-peaked phase function,
+// and DisortSolver / DisortFluxSolver agree with scaling switched off
+TEST(DeltaMOff, HenyeyGreenstein) {
+  int nlyr = 1, nstr = 16, nmom = nstr + 1;
+
+  DisortConfig cfg(nlyr, nstr, nmom);
+  cfg.bc.direct_beam_flux = 1.0;
+  cfg.bc.direct_beam_mu = 0.5;
+  cfg.bc.surface_albedo = 0.1;
+  cfg.flags.use_lambertian_surface = true;
+  cfg.flags.comp_only_fluxes = true;
+  cfg.flags.use_user_tau = false;
+  cfg.flags.use_user_mu = false;
+  cfg.allocate();
+  cfg.delta_tau[0] = 1.0;
+  cfg.single_scat_albedo[0] = 0.9;
+  cfg.setHenyeyGreenstein(0.85, 0);
+
+  DisortSolver dsolver;
+  auto r_on = dsolver.solve(cfg);
+
+  cfg.flags.use_delta_m = false;
+  auto r_off = dsolver.solve(cfg);
+
+  ASSERT_TRUE(std::abs(r_on.flux_up[0] - r_off.flux_up[0]) > 1e-6);
+  ASSERT_TRUE(std::abs(r_on.flux_down[nlyr] - r_off.flux_down[nlyr]) > 1e-6);
+
+  DisortFluxConfig fcfg(nlyr, nstr, nmom);
+  fcfg.direct_beam_flux = 1.0;
+  fcfg.direct_beam_mu = 0.5;
+  fcfg.surface_albedo = 0.1;
+  fcfg.use_delta_m = false;
+  fcfg.allocate();
+  fcfg.delta_tau[0] = 1.0;
+  fcfg.single_scat_albedo[0] = 0.9;
+  fcfg.setHenyeyGreenstein(0.85, 0);
+
+  DisortFluxSolver<16> fsolver;
+  auto fr = fsolver.solve(fcfg);
+
+  double eps = 1e-10;
+  EXPECT_NEAR(fr.flux_up[0], r_off.flux_up[0], eps);
+  EXPECT_NEAR(fr.flux_down[0], r_off.flux_down[0], eps);
+  EXPECT_NEAR(fr.flux_up[nlyr], r_off.flux_up[nlyr], eps);
+  EXPECT_NEAR(fr.flux_down[nlyr], r_off.flux_down[nlyr], eps);
+  EXPECT_NEAR(fr.flux_direct_beam[nlyr], r_off.flux_direct_beam[nlyr], eps);
+}
+
+// Isotropic scattering: Delta-M is never triggered, so the flag has no effect
+TEST(DeltaMOff, IsotropicUnchanged) {
+  int nlyr = 1, nstr = 16, nmom = nstr + 1;
+  DisortConfig cfg(nlyr, nstr, nmom);
+  cfg.bc.direct_beam_flux = 1.0;
+  cfg.bc.direct_beam_mu = 0.5;
+  cfg.bc.surface_albedo = 0.1;
+  cfg.flags.use_lambertian_surface = true;
+  cfg.flags.comp_only_fluxes = true;
+  cfg.allocate();
+  cfg.delta_tau[0] = 1.0;
+  cfg.single_scat_albedo[0] = 0.9;
+  cfg.setIsotropic(0);
+
+  DisortSolver solver;
+  auto r1 = solver.solve(cfg);
+  cfg.flags.use_delta_m = false;
+  auto r2 = solver.solve(cfg);
+
+  EXPECT_NEAR(r1.flux_up[0], r2.flux_up[0], 1e-14);
+  EXPECT_NEAR(r1.flux_down[nlyr], r2.flux_down[nlyr], 1e-14);
+}
+
+// Delta-M+ cannot be combined with use_delta_m = false
+TEST(DeltaMOff, RejectsDeltaMPlus) {
+  int nlyr = 1, nstr = 16, nmom = nstr + 1;
+  DisortConfig cfg(nlyr, nstr, nmom);
+  cfg.bc.direct_beam_flux = 1.0;
+  cfg.flags.comp_only_fluxes = true;
+  cfg.flags.use_delta_m = false;
+  cfg.flags.use_delta_m_plus = true;
+  cfg.allocate();
+  cfg.delta_tau[0] = 1.0;
+  cfg.single_scat_albedo[0] = 0.9;
+  cfg.setHenyeyGreenstein(0.85, 0);
+
+  DisortSolver solver;
+  EXPECT_THROW(solver.solve(cfg), std::invalid_argument);
+}

@@ -135,6 +135,10 @@ void DisortFluxConfig::validate() const
 
   // Delta-M+
   if (use_delta_m_plus) {
+    if (!use_delta_m) {
+      throw std::invalid_argument(
+        "use_delta_m_plus requires use_delta_m (use_delta_m=false disables all scaling)");
+    }
     if (num_phase_func_moments < num_streams + 1) {
       throw std::invalid_argument(
         "use_delta_m_plus requires num_phase_func_moments >= num_streams + 1");
